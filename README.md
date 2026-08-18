@@ -12,12 +12,6 @@ App web (100% front-end, sin backend) para convertir tus notas de **Bookplayer**
 
 Solo abre `index.html` en el navegador. No necesita servidor, build ni dependencias — todo corre en el cliente. Los datos se guardan en `localStorage`, así que persisten entre sesiones en el mismo navegador/dispositivo.
 
-## Publicar con GitHub Pages
-
-1. Sube estos tres archivos a un repositorio.
-2. Ve a **Settings → Pages**.
-3. En "Source" elige la rama (`main`) y carpeta raíz (`/`).
-4. Guarda. Tu app quedará en `https://tu-usuario.github.io/tu-repo/`.
 
 ## Instalar como app en iOS
 
