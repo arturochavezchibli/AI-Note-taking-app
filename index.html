@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Mis Notas" />
+<meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+<title>Bookplayer → Tarjetas</title>
+<link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-main">
+    <div class="brand">
+      <span class="eyebrow">Bookplayer → Tarjetas</span>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <h1 id="bookTitle">Notas</h1>
+        <button class="icon-btn" id="btnEditBook" title="Editar libro" aria-label="Editar libro" hidden style="width:28px;height:28px;flex-shrink:0;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
+        </button>
+      </div>
+      <p class="subtitle" id="bookSubtitle" hidden></p>
+      <div class="stat-chips" id="statsLine"></div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="btnBack" title="Tu biblioteca" aria-label="Tu biblioteca" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4L4 12l7 8"/><path d="M4 12h16"/></svg>
+      </button>
+      <button class="icon-btn" id="btnSearch" title="Buscar" aria-label="Buscar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      </button>
+      <button class="icon-btn" id="btnCards" title="Modo tarjetas" aria-label="Modo tarjetas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="13" height="13" rx="2"/><path d="M9 4h11a2 2 0 0 1 2 2v11"/></svg>
+      </button>
+      <button class="icon-btn" id="btnExport" title="Exportar a Markdown" aria-label="Exportar a Markdown">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>
+      </button>
+      <button class="icon-btn" id="btnPdf" title="Exportar a PDF" aria-label="Exportar a PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="12" height="20" rx="2"/><path d="M16 2l4 4v16H8"/><path d="M8 12h5"/><path d="M8 16h3"/></svg>
+      </button>
+      <button class="icon-btn" id="btnUpload" title="Cargar otro archivo" aria-label="Cargar otro archivo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V9"/><path d="M7 13l5-5 5 5"/><path d="M5 21h14"/></svg>
+      </button>
+      <button class="icon-btn" id="btnTheme" title="Cambiar tema" aria-label="Cambiar tema">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="search-row" id="searchRow" hidden>
+    <input type="search" id="searchInput" placeholder="Buscar en las notas…" />
+    <span class="search-count" id="searchCount"></span>
+  </div>
+</header>
+
+<section class="upload-panel" id="uploadPanel" hidden style="margin-left:16px;margin-right:16px;">
+  <p>Pega el texto de un libro, o elige (o arrastra) uno o varios archivos .txt exportados de Bookplayer. Cada uno se añade como un libro nuevo a tu biblioteca — no se borra lo que ya tienes.</p>
+  <textarea id="uploadText" rows="6" placeholder="Pega aquí el contenido del archivo…"></textarea>
+  <div class="upload-actions">
+    <label class="file-label">Elegir archivo(s) .txt<input type="file" id="fileInput" accept=".txt" multiple hidden /></label>
+    <button class="primary-btn" id="btnProcess">Procesar texto pegado</button>
+    <button class="ghost-btn" id="btnCancelUpload">Cancelar</button>
+  </div>
+  <p class="upload-status" id="uploadStatus"></p>
+</section>
+
+<div class="library-view" id="libraryView" hidden>
+  <div class="lib-grid" id="libGrid"></div>
+  <button class="primary-btn" id="btnAddMore" style="width:100%; margin-top:16px;">+ Cargar más notas</button>
+  <button class="ghost-btn" id="btnCreateOwnLib" style="width:100%; margin-top:10px;">✏️ Crear un libro solo con mis notas</button>
+</div>
+
+<div class="drop-overlay" id="dropOverlay" hidden>
+  <div class="drop-msg">Suelta tus archivos .txt aquí</div>
+</div>
+
+<div class="welcome-view" id="welcomeView">
+  <div class="welcome-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+    </svg>
+  </div>
+  <h2>Mis Notas de Bookplayer</h2>
+  <p>Sube tus archivos .txt de marcadores y los convierte automáticamente en tarjetas de estudio.</p>
+
+  <div class="drop-zone" id="welcomeDropZone">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+    </svg>
+    <p><strong>Arrastra tus .txt aquí</strong><br>o selecciónalos desde Files</p>
+    <label>
+      <input type="file" id="welcomeFileInput" accept=".txt" multiple hidden />
+      <span class="primary-btn">Elegir archivos</span>
+    </label>
+  </div>
+
+  <button class="ghost-btn" id="btnCreateOwn" style="width:100%;">✏️ O crea un libro solo con mis notas</button>
+
+  <div class="welcome-steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">En Bookplayer, ve a un libro → ☆ Marcadores → botón compartir → <strong>Exportar a archivo</strong></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">Guárdalo en <strong>Files</strong> en tu iPhone o iPad</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">Regresa aquí, toca <strong>Elegir archivos</strong> y selecciona uno o varios .txt a la vez</div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-text">¡Listo! Tus notas aparecen organizadas por fecha con diseño de tarjetas, modo estudio y exportación a PDF</div>
+    </div>
+  </div>
+</div>
+
+<main class="main" id="main" hidden></main>
+
+<div class="empty-state" id="emptyState" hidden>
+  <h2>Sin notas todavía</h2>
+  <p>No se reconoció ningún marcador en este archivo. Verifica que sea una exportación de marcadores de Bookplayer (.txt) y vuelve a intentarlo.</p>
+  <button class="primary-btn" id="btnEmptyUpload">Cargar archivo</button>
+</div>
+
+<div class="flash-overlay" id="flashOverlay" hidden>
+  <button class="flash-close" id="flashClose" aria-label="Cerrar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div class="flash-progress" id="flashProgress">1 / 1</div>
+  <div class="flash-card" id="flashCardEl">
+    <div class="flash-context" id="flashContext"></div>
+    <div class="flash-text" id="flashText"></div>
+    <div class="flash-ts" id="flashTs"></div>
+  </div>
+  <div class="flash-nav">
+    <button class="flash-nav-btn" id="flashPrev" aria-label="Anterior">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="flash-nav-btn" id="flashNext" aria-label="Siguiente">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<button class="scroll-top-btn" id="btnScrollTop" aria-label="Volver arriba" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+</button>
+
+<!-- Editor de notas -->
+<div class="editor-overlay" id="editorOverlay" hidden>
+  <div class="editor-sheet" id="editorSheet">
+    <div class="editor-handle"></div>
+    <div class="editor-scroll">
+      <div class="editor-context" id="edCtx"></div>
+      <label class="editor-label">Nota / Subrayado</label>
+      <textarea class="editor-textarea" id="edText" rows="4" placeholder="Texto de la nota…"></textarea>
+      <label class="editor-label">Mi anotación personal</label>
+      <textarea class="editor-textarea" id="edPersonal" rows="3" placeholder="Escribe tu comentario aquí…"></textarea>
+      <button class="editor-delete" id="edDel">Eliminar nota</button>
+    </div>
+    <div class="editor-actions">
+      <button class="ghost-btn" id="edCancel">Cancelar</button>
+      <button class="primary-btn" id="edSave">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Editor de metadatos del libro -->
+<div class="editor-overlay" id="metaEditorOverlay" hidden>
+  <div class="editor-sheet" id="metaEditorSheet">
+    <div class="editor-handle"></div>
+    <div class="editor-scroll">
+      <div class="editor-context">Editar información del libro</div>
+
+      <div class="cover-upload-row">
+        <div class="meta-cover-preview" id="metaCoverPreview">📘</div>
+        <div class="cover-upload-actions">
+          <label class="cover-upload-btn">
+            📷 Subir portada
+            <input type="file" id="mCoverFile" accept="image/*" hidden />
+          </label>
+          <button class="cover-remove-btn" id="mCoverRemove" hidden>Quitar imagen</button>
+        </div>
+      </div>
+
+      <label class="editor-label">Título</label>
+      <input class="editor-input" id="mTitle" type="text" placeholder="Título del libro" />
+
+      <label class="editor-label">Autor</label>
+      <input class="editor-input" id="mAuthor" type="text" placeholder="Nombre del autor" />
+
+      <label class="editor-label">Género</label>
+      <input class="editor-input" id="mGenre" type="text" placeholder="Ej. Historia, Fantasía, Ciencia…" />
+
+      <label class="editor-label">Portada (emoji, si no subes foto)</label>
+      <div class="emoji-grid" id="emojiGrid"></div>
+
+      <label class="editor-label">Color</label>
+      <div class="color-grid" id="colorGrid"></div>
+
+      <label class="editor-checkbox-row">
+        <input type="checkbox" id="mIsAudiobook" />
+        <span>🎧 Este libro es un audiolibro</span>
+      </label>
+
+      <div id="audiobookFields" hidden>
+        <label class="editor-label">Duración total</label>
+        <input class="editor-input" id="mDuration" type="text" placeholder="Ej. 12h 30m" />
+      </div>
+
+      <div id="pagesFields">
+        <label class="editor-label">Número de páginas</label>
+        <input class="editor-input" id="mPages" type="number" min="0" inputmode="numeric" placeholder="Ej. 320" />
+      </div>
+
+      <label class="editor-label">Fecha en que lo empezaste</label>
+      <input class="editor-input" id="mStartDate" type="date" />
+      <label class="editor-label">Fecha en que lo terminaste</label>
+      <input class="editor-input" id="mEndDate" type="date" />
+    </div>
+    <div class="editor-actions">
+      <button class="ghost-btn" id="metaCancel">Cancelar</button>
+      <button class="primary-btn" id="metaSave">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hoja de copia manual (fallback confiable cuando el share nativo no funciona) -->
+<div class="editor-overlay" id="copySheetOverlay" hidden>
+  <div class="editor-sheet" id="copySheetSheet">
+    <div class="editor-handle"></div>
+    <div class="editor-scroll">
+      <div class="editor-context" id="copySheetTitle"></div>
+      <p class="copy-sheet-hint">No se pudo compartir directo. Toca «Copiar todo» y pégalo en Obsidian (o donde quieras).</p>
+      <textarea class="editor-textarea" id="copySheetText" rows="14" readonly></textarea>
+    </div>
+    <div class="editor-actions">
+      <button class="ghost-btn" id="copySheetClose">Cerrar</button>
+      <button class="primary-btn" id="copySheetCopyBtn">📋 Copiar todo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reemplazo propio de prompt() -- el nativo no funciona en apps guardadas a pantalla de inicio -->
+<div class="editor-overlay" id="promptOverlay" hidden>
+  <div class="editor-sheet" id="promptSheet">
+    <div class="editor-handle"></div>
+    <div class="editor-scroll">
+      <div class="editor-context" id="promptTitle"></div>
+      <input class="editor-input" id="promptInput" type="text" />
+    </div>
+    <div class="editor-actions">
+      <button class="ghost-btn" id="promptCancel">Cancelar</button>
+      <button class="primary-btn" id="promptOk">Crear</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reemplazo propio de confirm() -- mismo motivo -->
+<div class="editor-overlay" id="confirmOverlay" hidden>
+  <div class="editor-sheet" id="confirmSheet">
+    <div class="editor-handle"></div>
+    <div class="editor-scroll">
+      <div class="editor-context" id="confirmTitle"></div>
+    </div>
+    <div class="editor-actions">
+      <button class="ghost-btn" id="confirmCancel">Cancelar</button>
+      <button class="primary-btn" id="confirmOk" style="background:#FF3B30;">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
